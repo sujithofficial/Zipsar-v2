@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zipsar - Ideas Beyond Dreams</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deep: '#050505',
+                        charcoal: '#09090B',
+                        neonBlue: 'rgba(59, 130, 246, 1)',
+                        neonPurple: 'rgba(147, 51, 234, 1)',
+                        neonGreen: 'rgba(34, 197, 94, 1)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 40px rgba(59, 130, 246, 0.4)',
+                        'neon-purple': '0 0 40px rgba(147, 51, 234, 0.4)',
+                        'neon-green': '0 0 40px rgba(34, 197, 94, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP & ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #050505;
+            color: #f3f4f6;
+        }
+        .glass-panel {
+            background: rgba(9, 9, 11, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .text-glow-blue {
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+        }
+        .text-glow-purple {
+            text-shadow: 0 0 20px rgba(147, 51, 234, 0.8);
+        }
+        .text-glow-green {
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.8);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neonPurple selection:text-white overflow-x-hidden">
+
+    <!-- The Canvas Layer -->
+    <canvas id="webgl-canvas" class="fixed top-0 left-0 w-full h-full z-[-1] pointer-events-none"></canvas>
+
+    <!-- Prologue: The Spark -->
+    <section id="prologue" class="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-transparent">
+        <!-- Subtle Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-neonBlue/10 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <!-- Floating Icons -->
+        <div id="float-1" class="glass-panel absolute top-[15%] left-[10%] p-5 rounded-2xl text-neonBlue text-3xl font-mono font-bold shadow-neon-blue z-20 flex items-center justify-center">&lt;/&gt;</div>
+        <div id="float-2" class="glass-panel absolute bottom-[20%] left-[15%] p-5 rounded-2xl text-neonPurple text-3xl font-mono font-bold shadow-neon-purple z-20 flex items-center justify-center">✦</div>
+        <div id="float-3" class="glass-panel absolute top-[25%] right-[12%] p-5 rounded-2xl text-neonGreen text-3xl font-mono font-bold shadow-neon-green z-20 flex items-center justify-center">ΔΙ</div>
+
+        <div class="z-10 text-center max-w-4xl px-6 w-full">
+            <p class="text-neonBlue tracking-[0.2em] uppercase text-sm mb-6 font-semibold">The World Needs More Dreamers</p>
+            
+            <h1 class="font-heading text-8xl md:text-[10rem] font-bold mb-4 text-white text-glow-blue tracking-tighter leading-none">
+                Zipsar
+            </h1>
+            
+            <p class="font-heading text-3xl md:text-4xl text-gray-300 mb-12">
+                Ideas Beyond Dreams
+            </p>
+            
+            <div class="glass-panel rounded-2xl p-8 md:p-12 max-w-3xl mx-auto">
+                <p class="text-lg md:text-xl text-gray-400 leading-relaxed font-light space-y-4">
+                    <span class="block">We're here to build <span id="slot-1" class="inline-block align-middle w-12 h-8 mx-1"></span> more than software.</span>
+                    <span class="block mt-4">We aim to elevate lifestyles, create joyful work cultures, and shape a world where creativity <span id="slot-2" class="inline-block align-middle w-12 h-8 mx-1"></span> and technology dance in harmony.</span>
+                    <span class="block mt-4">We stand beside every nursing dream, delivering time, quality, <span id="slot-3" class="inline-block align-middle w-12 h-8 mx-1"></span> and soul into everything we build.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Act 1: The Encounter -->
+    <section id="act-1" class="min-h-screen flex flex-col items-center justify-center relative bg-transparent px-6 py-24 border-t border-white/5 overflow-hidden">
+        
+        <!-- Blast Doors (z-20 to be above terminal, below heading) -->
+        <div id="door-left" class="absolute top-0 left-0 w-1/2 h-full bg-charcoal border-r border-neonBlue shadow-[5px_0_30px_rgba(59,130,246,0.2)] z-20"></div>
+        <div id="door-right" class="absolute top-0 right-0 w-1/2 h-full bg-charcoal border-l border-neonPurple shadow-[-5px_0_30px_rgba(147,51,234,0.2)] z-20"></div>
+
+        <div class="absolute top-0 w-full h-px bg-gradient-to-r from-transparent via-neonPurple/50 to-transparent z-10"></div>
+        
+        <div class="text-center mb-16 relative z-30 pointer-events-none">
+            <h2 class="font-heading text-4xl md:text-6xl font-bold text-white text-glow-purple">You’ve Got an Idea.<br>We’ve Got You.</h2>
+        </div>
+
+        <!-- AI Chat Terminal -->
+        <div class="w-full max-w-3xl glass-panel rounded-xl overflow-hidden shadow-neon-purple relative z-10">
+            <!-- Terminal Header -->
+            <div class="bg-black/50 px-4 py-3 flex items-center border-b border-white/5">
+                <div class="flex space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                </div>
+                <div class="mx-auto text-xs text-gray-500 font-mono">zipsar_terminal_v1.sh</div>
+            </div>
+            
+            <!-- Terminal Body -->
+            <div class="p-8 md:p-12 font-mono text-sm md:text-base space-y-8">
+                <!-- Client Line (Initial opacity 0.1) -->
+                <div id="client-line" class="flex items-start opacity-10">
+                    <span class="text-neonBlue w-20 shrink-0 mt-1">Client:</span>
+                    <p class="text-gray-300">"I have an idea but no team."</p>
+                </div>
+                
+                <!-- Zipsar Line (Initial opacity 0.1) -->
+                <div id="zipsar-line" class="flex items-start opacity-10">
+                    <span class="text-neonPurple w-20 shrink-0 mt-1">Zipsar:</span>
+                    <p id="zipsar-text" class="text-white font-medium transition-shadow duration-300">"We’re your team now. Let’s design your dream."</p>
+                </div>
+                
+                <div class="mt-8 pt-8 border-t border-white/5 text-gray-500 space-y-2">
+                    <p>> Initializing flexible service model...</p>
+                    <p>> Tailoring approach for startups, SMEs, and devs...</p>
+                    <p class="text-neonGreen animate-pulse mt-4">> Ready for deployment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Act 2 & 3: The Build & The Evolution -->
+    <section id="act-2-3" class="relative bg-transparent text-white border-t border-white/5">
+        <div class="max-w-[90rem] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 py-32 relative">
+            
+            <!-- Left Side: Sticky Matrix Placeholder (Spans 5 cols) -->
+            <div class="lg:col-span-5 relative">
+                <!-- Removed glass-panel to allow the 3D canvas behind it to be sharp -->
+                <div id="matrix-container" class="sticky top-32 h-[70vh] rounded-3xl flex flex-col items-center justify-center p-8 overflow-hidden shadow-[0_0_40px_rgba(59,130,246,0.1)] group border border-neonBlue/20 transition-shadow duration-300 relative z-10">
+                    <h3 id="matrix-title" class="font-heading text-3xl font-bold mb-2 z-10 text-glow-blue transition-all duration-300">Core Matrix</h3>
+                    <p class="text-gray-500 font-mono text-sm z-10 tracking-widest">[ 3D VISUALIZER PLACEHOLDER ]</p>
+                    
+                    <!-- The actual 3D object is rendered on the WebGL canvas, perfectly tracking this container -->
+                </div>
+            </div>
+
+            <!-- Right Side: Bento Grid & Evolution (Spans 7 cols) -->
+            <div class="lg:col-span-7 flex flex-col space-y-20 relative z-10">
+                
+                <!-- Act 2 Header -->
+                <div>
+                    <h2 class="font-heading text-5xl md:text-6xl font-bold mb-8 text-glow-blue">Every Pixel.<br>Every Line.<br>A Purpose.</h2>
+                </div>
+
+                <!-- 2x2 Bento Box Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Discovery -->
+                    <div id="bento-1" class="glass-panel p-8 rounded-3xl hover:border-neonBlue/40 transition-colors duration-300">
+                        <div class="text-neonBlue text-sm font-mono mb-4">01</div>
+                        <h3 class="font-heading text-2xl text-white mb-4">Requirements & Discovery</h3>
+                        <p class="text-gray-400 font-light">We listen deeply. We ask better questions. We understand you.</p>
+                        <p class="text-gray-500 text-sm mt-6 font-mono pt-4 border-t border-white/5">> Sprint 0, research, goals.</p>
+                    </div>
+                    
+                    <!-- Design -->
+                    <div id="bento-2" class="glass-panel p-8 rounded-3xl hover:border-neonPurple/40 transition-colors duration-300">
+                        <div class="text-neonPurple text-sm font-mono mb-4">02</div>
+                        <h3 class="font-heading text-2xl text-white mb-4">Design</h3>
+                        <p class="text-gray-400 font-light">Beautiful, intuitive, pixel-perfect UI/UX design.</p>
+                        <p class="text-gray-500 text-sm mt-6 font-mono pt-4 border-t border-white/5">> Wireframes to prototypes.</p>
+                    </div>
+                    
+                    <!-- Review -->
+                    <div id="bento-3" class="glass-panel p-8 rounded-3xl hover:border-neonBlue/40 transition-colors duration-300">
+                        <div class="text-neonBlue text-sm font-mono mb-4">03</div>
+                        <h3 class="font-heading text-2xl text-white mb-4">Review Cycles</h3>
+                        <p class="text-gray-400 font-light">You speak, we tweak. Constant alignment with your vision.</p>
+                        <p class="text-gray-500 text-sm mt-6 font-mono pt-4 border-t border-white/5">> Feedback loops, iterations.</p>
+                    </div>
+                    
+                    <!-- Development -->
+                    <div id="bento-4" class="glass-panel p-8 rounded-3xl hover:border-neonPurple/40 transition-colors duration-300">
+                        <div class="text-neonPurple text-sm font-mono mb-4">04</div>
+                        <h3 class="font-heading text-2xl text-white mb-4">Development</h3>
+                        <p class="text-gray-400 font-light">Frontend, backend, full stack. We build magic, not just software.</p>
+                        <p class="text-gray-500 text-sm mt-6 font-mono pt-4 border-t border-white/5">> Agile progress, sprint demos.</p>
+                    </div>
+                </div>
+
+                <!-- Act 3: Evolution Section -->
+                <div id="evolution-container" class="glass-panel p-10 md:p-14 rounded-3xl border-neonPurple/30 relative overflow-hidden shadow-neon-purple mt-12">
+                    <div class="absolute -top-32 -right-32 w-96 h-96 bg-neonPurple/15 blur-[100px] rounded-full pointer-events-none"></div>
+                    
+                    <h3 class="font-heading text-4xl md:text-5xl font-bold mb-6 text-white relative z-10">More Than Launching.<br><span class="text-glow-purple text-neonPurple">We Nurture.</span></h3>
+                    <p class="text-gray-300 text-xl mb-10 relative z-10 font-light">We don’t disappear after launch. We evolve with you.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 mb-10 relative z-10 overflow-hidden">
+                        <div class="orbit-card translate-x-full opacity-0 flex items-center text-gray-400"><span class="w-1.5 h-1.5 rounded-full bg-neonPurple mr-4 shadow-[0_0_8px_rgba(147,51,234,0.8)]"></span> R&D support for scaling</div>
+                        <div class="orbit-card translate-x-full opacity-0 flex items-center text-gray-400"><span class="w-1.5 h-1.5 rounded-full bg-neonPurple mr-4 shadow-[0_0_8px_rgba(147,51,234,0.8)]"></span> UX audits & enhancements</div>
+                        <div class="orbit-card translate-x-full opacity-0 flex items-center text-gray-400"><span class="w-1.5 h-1.5 rounded-full bg-neonPurple mr-4 shadow-[0_0_8px_rgba(147,51,234,0.8)]"></span> Dev support & maintenance</div>
+                        <div class="orbit-card translate-x-full opacity-0 flex items-center text-gray-400"><span class="w-1.5 h-1.5 rounded-full bg-neonPurple mr-4 shadow-[0_0_8px_rgba(147,51,234,0.8)]"></span> AI integrations on request</div>
+                    </div>
+                    
+                    <div class="pt-8 border-t border-white/10 font-mono text-sm relative z-10 bg-black/20 p-6 rounded-xl">
+                        <p class="text-gray-400">Client: "We need an AI assistant in our app now."</p>
+                        <p class="text-neonPurple mt-3 font-semibold">> Zipsar: "Already prototyping."</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Finale -->
+    <footer id="finale" class="bg-transparent border-t border-white/5 relative overflow-hidden pt-24 pb-32">
+        <!-- Abstract Tech Background -->
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] pointer-events-none"></div>
+        
+        <!-- Act 4: The Marquee -->
+        <div class="w-full relative overflow-hidden -rotate-2 scale-110 mb-32 z-10" id="marquee-container">
+            <!-- Optional subtle glow behind marquee -->
+            <div class="absolute inset-0 bg-neonGreen/5 blur-xl pointer-events-none"></div>
+            
+            <!-- Scrolling text element -->
+            <div id="marquee-text" class="whitespace-nowrap font-heading text-5xl md:text-7xl font-bold text-neonGreen tracking-widest text-glow-green w-[200vw] py-4">
+                OUR LABS ARE BREWING SOMETHING EXCITING // OUR LABS ARE BREWING SOMETHING EXCITING // OUR LABS ARE BREWING SOMETHING EXCITING // OUR LABS ARE BREWING SOMETHING EXCITING // 
+            </div>
+        </div>
+        
+        <div class="max-w-[90rem] mx-auto relative z-10 px-6">
+            
+            <!-- Smart Grid for Services -->
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-32">
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonBlue mr-3">✦</span> UI/UX Design</h4>
+                    <p class="text-gray-500 font-light">Where beauty meets logic.</p>
+                </div>
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonPurple mr-3">✦</span> Development</h4>
+                    <p class="text-gray-500 font-light">Code that performs.</p>
+                </div>
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonGreen mr-3">✦</span> DevOps</h4>
+                    <p class="text-gray-500 font-light">Automation, scalability, peace of mind.</p>
+                </div>
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonBlue mr-3">✦</span> Maintenance</h4>
+                    <p class="text-gray-500 font-light">We grow as you grow.</p>
+                </div>
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonPurple mr-3">✦</span> AI Integration</h4>
+                    <p class="text-gray-500 font-light">Bring intelligence to your products.</p>
+                </div>
+                <div class="glass-panel service-card p-8 rounded-2xl hover:bg-white/[0.02] transition-colors">
+                    <h4 class="font-heading text-white text-xl mb-3 flex items-center"><span class="text-neonGreen mr-3">✦</span> Dev Support</h4>
+                    <p class="text-gray-500 font-light">Need backup? We're your crew.</p>
+                </div>
+            </div>
+
+            <!-- Ultimate CTA -->
+            <div class="text-center max-w-4xl mx-auto glass-panel p-16 md:p-24 rounded-[3rem] border border-neonBlue/30 shadow-neon-blue relative overflow-hidden group">
+                <!-- Hover Glow Effect -->
+                <div class="absolute inset-0 bg-gradient-to-b from-neonBlue/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+                
+                <h2 class="font-heading text-6xl md:text-8xl font-bold text-white mb-8 text-glow-blue relative z-10">Your Turn.</h2>
+                <p class="text-xl md:text-2xl text-gray-300 mb-12 font-light relative z-10">One service or a whole roadmap—Zipsar flexes with you.<br>Let’s chat. Tell us your dream.</p>
+                
+                <a href="#" class="relative z-10 inline-block px-12 py-6 rounded-full bg-neonBlue text-deep font-heading font-bold text-xl tracking-[0.1em] hover:bg-white hover:shadow-[0_0_40px_rgba(255,255,255,0.6)] transition-all duration-300 transform hover:scale-105">
+                    START YOUR JOURNEY
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- WebGL & GSAP Scripts -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. THREE.JS BACKGROUND & CORE MATRIX SETUP ---
+        const canvas = document.querySelector('#webgl-canvas');
+        const scene = new THREE.Scene();
+
+        // Add Lights for MeshStandardMaterial
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xffffff, 1);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        // CRITICAL: Cap pixel ratio for performance on high-res screens
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Particle Universe - Mobile Degradation check
+        const particlesGeometry = new THREE.BufferGeometry();
+        const isMobile = window.innerWidth < 768;
+        const particlesCount = isMobile ? 1000 : 6000;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorsArray = new Float32Array(particlesCount * 3);
+        const color1 = new THREE.Color(0x3b82f6); // neonBlue
+        const color2 = new THREE.Color(0x9333ea); // neonPurple
+
+        for(let i=0; i < particlesCount * 3; i+=3) {
+            // Distribute particles in a large sphere
+            const r = 40 * Math.cbrt(Math.random()) + 5; 
+            const theta = Math.random() * 2 * Math.PI;
+            const phi = Math.acos(2 * Math.random() - 1);
+            
+            posArray[i] = r * Math.sin(phi) * Math.cos(theta);
+            posArray[i+1] = r * Math.sin(phi) * Math.sin(theta);
+            posArray[i+2] = r * Math.cos(phi);
+            
+            // Mix colors
+            const mixedColor = color1.clone().lerp(color2, Math.random());
+            colorsArray[i] = mixedColor.r;
+            colorsArray[i+1] = mixedColor.g;
+            colorsArray[i+2] = mixedColor.b;
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particleSystem = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particleSystem);
+
+        // Real 3D Core Matrix Object (Upgraded to StandardMaterial for Emissive Glow)
+        const matrixGroup = new THREE.Group();
+        
+        const innerMesh = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(1.2, 1), 
+            new THREE.MeshStandardMaterial({
+                color: 0x3b82f6, 
+                emissive: 0x3b82f6,
+                emissiveIntensity: 0.5,
+                wireframe: true, 
+                transparent: true, 
+                opacity: 1
+            })
+        );
+        
+        const outerMesh = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(1.8, 1), 
+            new THREE.MeshStandardMaterial({
+                color: 0x9333ea, 
+                emissive: 0x9333ea,
+                emissiveIntensity: 0.2,
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0
+            })
+        );
+        
+        matrixGroup.add(innerMesh);
+        matrixGroup.add(outerMesh);
+        scene.add(matrixGroup);
+
+        const matrixState = { rotationSpeed: 0.005 };
+
+        // Function to perfectly align 3D matrix object behind the pinned DOM container
+        function updateMatrixPosition() {
+            const el = document.getElementById('matrix-container');
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            
+            // Hide if completely out of viewport
+            if (rect.bottom < 0 || rect.top > window.innerHeight) {
+                matrixGroup.visible = false;
+                return;
+            } else {
+                matrixGroup.visible = true;
+            }
+
+            // Convert DOM rect center to Normalized Device Coordinates (-1 to +1)
+            const ndcX = (rect.left + rect.width / 2) / window.innerWidth * 2 - 1;
+            const ndcY = -(rect.top + rect.height / 2) / window.innerHeight * 2 + 1;
+            
+            const vector = new THREE.Vector3(ndcX, ndcY, 0.5);
+            vector.unproject(camera);
+            
+            // Raycast and position at fixed distance
+            const dir = vector.sub(camera.position).normalize();
+            const distance = 8; 
+            matrixGroup.position.copy(camera.position.clone().add(dir.multiplyScalar(distance)));
+        }
+
+        // Robust Resize Listener for Production
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            // Ensure pixel ratio remains clamped
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            // DOM-to-WebGL Recalibration
+            ScrollTrigger.refresh();
+        });
+
+        // Main Render Loop
+        const clock = new THREE.Clock();
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+            
+            particleSystem.rotation.y = elapsedTime * 0.05;
+            particleSystem.rotation.x = elapsedTime * 0.02;
+            
+            matrixGroup.rotation.x += matrixState.rotationSpeed;
+            matrixGroup.rotation.y += matrixState.rotationSpeed;
+            
+            updateMatrixPosition();
+            
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // --- 2. GSAP SCROLLTRIGGERS ---
+        
+        // Fly-Through Camera Scroll Animation
+        gsap.to(camera.position, {
+            z: -25, // Fly forward through particles
+            ease: "none",
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "+=300%", // Extended end value for smoother, longer flight
+                scrub: 1
+            }
+        });
+        gsap.to(camera.rotation, {
+            z: Math.PI / 8, // Slight roll
+            ease: "none",
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "+=300%", // Match fly forward duration
+                scrub: 1
+            }
+        });
+
+        // Prologue GSAP
+        gsap.to(".bg-neonBlue\\/10", {
+            opacity: 0,
+            scrollTrigger: { trigger: "#prologue", start: "top top", end: "+=150%", scrub: 1 }
+        });
+
+        let prologueTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#prologue", start: "top top", end: "+=150%", pin: true, scrub: 1, invalidateOnRefresh: true
+            }
+        });
+
+        function getOffset(floatId, slotId) {
+            const f = document.getElementById(floatId);
+            const s = document.getElementById(slotId);
+            const fTransform = f.style.transform;
+            f.style.transform = "none";
+            const fRect = f.getBoundingClientRect();
+            const sRect = s.getBoundingClientRect();
+            f.style.transform = fTransform;
+            return {
+                x: sRect.left - fRect.left + (sRect.width - fRect.width) / 2,
+                y: sRect.top - fRect.top + (sRect.height - fRect.height) / 2
+            };
+        }
+
+        prologueTl.to("#float-1", { x: () => getOffset("float-1", "slot-1").x, y: () => getOffset("float-1", "slot-1").y, scale: 0.4, ease: "power2.inOut" }, 0)
+                  .to("#float-2", { x: () => getOffset("float-2", "slot-2").x, y: () => getOffset("float-2", "slot-2").y, scale: 0.4, ease: "power2.inOut" }, 0)
+                  .to("#float-3", { x: () => getOffset("float-3", "slot-3").x, y: () => getOffset("float-3", "slot-3").y, scale: 0.4, ease: "power2.inOut" }, 0);
+
+
+        // Act 1 GSAP
+        let act1Tl = gsap.timeline({
+            scrollTrigger: { trigger: "#act-1", start: "top top", end: "+=150%", pin: true, scrub: 1 }
+        });
+
+        act1Tl.to("#door-left", { xPercent: -100, ease: "power2.inOut" }, 0)
+              .to("#door-right", { xPercent: 100, ease: "power2.inOut" }, 0)
+              .to("#client-line", { opacity: 1, ease: "power1.inOut" }, "+=0.1")
+              .to("#zipsar-line", { opacity: 1, ease: "power1.inOut" }, "+=0.2")
+              .to("#zipsar-text", { textShadow: "0 0 15px rgba(147, 51, 234, 0.8)", ease: "power1.inOut" }, "<");
+
+
+        // Act 2 & 3: WebGL Matrix State Changes
+        
+        ScrollTrigger.create({
+            trigger: "#bento-1",
+            start: "top center",
+            onEnter: () => {
+                document.getElementById("matrix-title").innerText = "Core Matrix";
+                gsap.to(innerMesh.material, { wireframe: true, opacity: 1, emissiveIntensity: 0.5, duration: 0.5 });
+                gsap.to(innerMesh.material.color, { r: 59/255, g: 130/255, b: 246/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 59/255, g: 130/255, b: 246/255, duration: 0.5 });
+                gsap.to(outerMesh.material, { opacity: 0, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.005, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1, y: 1, z: 1, duration: 0.5 });
+            },
+            onEnterBack: () => {
+                document.getElementById("matrix-title").innerText = "Core Matrix";
+                gsap.to(innerMesh.material, { wireframe: true, opacity: 1, emissiveIntensity: 0.5, duration: 0.5 });
+                gsap.to(innerMesh.material.color, { r: 59/255, g: 130/255, b: 246/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 59/255, g: 130/255, b: 246/255, duration: 0.5 });
+                gsap.to(outerMesh.material, { opacity: 0, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.005, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1, y: 1, z: 1, duration: 0.5 });
+            }
+        });
+
+        ScrollTrigger.create({
+            trigger: "#bento-2",
+            start: "top center",
+            onEnter: () => {
+                document.getElementById("matrix-title").innerText = "UI Shell";
+                gsap.to(innerMesh.material, { wireframe: false, opacity: 0.8, emissiveIntensity: 0.8, duration: 0.5 });
+                gsap.to(innerMesh.material.color, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 0.5 });
+            },
+            onEnterBack: () => {
+                document.getElementById("matrix-title").innerText = "UI Shell";
+                gsap.to(innerMesh.material, { wireframe: false, opacity: 0.8, emissiveIntensity: 0.8, duration: 0.5 });
+                gsap.to(innerMesh.material.color, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(outerMesh.material, { opacity: 0, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.005, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 0.5 });
+            }
+        });
+
+        ScrollTrigger.create({
+            trigger: "#bento-3",
+            start: "top center",
+            onEnter: () => {
+                document.getElementById("matrix-title").innerText = "Data Loops";
+                gsap.to(outerMesh.material, { opacity: 0.5, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.02, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.5 });
+            },
+            onEnterBack: () => {
+                document.getElementById("matrix-title").innerText = "Data Loops";
+                gsap.to(innerMesh.material.color, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(outerMesh.material.color, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(outerMesh.material.emissive, { r: 147/255, g: 51/255, b: 234/255, duration: 0.5 });
+                gsap.to(outerMesh.material, { opacity: 0.5, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.02, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.5 });
+            }
+        });
+
+        ScrollTrigger.create({
+            trigger: "#bento-4",
+            start: "top center",
+            onEnter: () => {
+                document.getElementById("matrix-title").innerText = "Deployed";
+                gsap.to(innerMesh.material.color, { r: 34/255, g: 197/255, b: 94/255, duration: 0.5 });
+                gsap.to(innerMesh.material.emissive, { r: 34/255, g: 197/255, b: 94/255, duration: 0.5 });
+                gsap.to(outerMesh.material.color, { r: 34/255, g: 197/255, b: 94/255, duration: 0.5 });
+                gsap.to(outerMesh.material.emissive, { r: 34/255, g: 197/255, b: 94/255, duration: 0.5 });
+                gsap.to(outerMesh.material, { opacity: 1, duration: 0.5 });
+                gsap.to(matrixState, { rotationSpeed: 0.05, duration: 0.5 });
+                gsap.to(matrixGroup.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 0.5 });
+            }
+        });
+
+        // Act 3 Orbit Cards stagger
+        ScrollTrigger.create({
+            trigger: "#evolution-container",
+            start: "top 70%",
+            onEnter: () => {
+                gsap.to(".orbit-card", {
+                    x: 0,
+                    opacity: 1,
+                    stagger: 0.15,
+                    ease: "back.out(1.5)",
+                    duration: 0.6
+                });
+            }
+        });
+
+
+        // --- FINALE ANIMATIONS ---
+        
+        // Scrolling Marquee
+        gsap.to("#marquee-text", {
+            xPercent: -20, 
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#finale",
+                start: "top bottom", 
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Services Grid Stagger Reveal
+        gsap.fromTo(".service-card", 
+            { opacity: 0, scale: 0.85 },
+            {
+                opacity: 1,
+                scale: 1,
+                stagger: 0.1,
+                ease: "back.out(1.5)",
+                duration: 0.6,
+                scrollTrigger: {
+                    trigger: "#services-grid",
+                    start: "top 80%",
+                    toggleActions: "play none none reverse"
+                }
+            }
+        );
+
+    </script>
+</body>
+</html>
